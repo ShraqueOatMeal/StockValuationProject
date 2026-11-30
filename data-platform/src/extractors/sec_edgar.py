@@ -22,7 +22,7 @@ class SECClient:
 
     def __init__(self, user_agent: str = None):
         # SEC Fair Access requires: "App_Name contact_email"
-        self.user_agent = user_agent or os.getenv("SEC_USER_AGENT", "AFIVE_Engine analyst@local.dev")
+        self.user_agent = user_agent or os.getenv("SEC_USER_AGENT")
         self.headers = {"User-Agent": self.user_agent}
 
     # SEC limits traffic to 10 requests per second; back off and retry when throttled (429)
