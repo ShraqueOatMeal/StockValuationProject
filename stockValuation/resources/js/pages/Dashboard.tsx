@@ -1,5 +1,4 @@
-import AppLayout from '@/layouts/app-layout';
-import { Head } from '@inertiajs/react';
+import { Head, setLayoutProps } from '@inertiajs/react';
 import { Link } from '@inertiajs/react';
 import { PageProps } from '@/types';
 import {
@@ -76,8 +75,11 @@ export default function Dashboard({ auth, watchlist }: DashboardProps) {
         return `${prefix}${inBillions.toFixed(2)}B`;
     };
 
+    // AppLayout is applied to every page in app.tsx; wrapping again nests two shells
+    setLayoutProps({ breadcrumbs });
+
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title="Valuation Dashboard" />
 
             <div className="py-12">
@@ -135,12 +137,17 @@ export default function Dashboard({ auth, watchlist }: DashboardProps) {
                                                             </Link>
                                                         </TableCell>
                                                         <TableCell>
-                                                            <div className="font-medium text-neutral-900 dark:text-neutral-100">
-                                                                {stock.name}
-                                                            </div>
-                                                            <div className="text-xs text-muted-foreground">
-                                                                {stock.exchange} • {stock.industry}
-                                                            </div>
+                                                            <Link
+                                                                href={`/companies/${stock.ticker}`}
+                                                                className="hover:underline"
+                                                            >
+                                                                <div className="font-medium text-neutral-900 dark:text-neutral-100">
+                                                                    {stock.name}
+                                                                </div>
+                                                                <div className="text-xs text-muted-foreground">
+                                                                    {stock.exchange} • {stock.industry}
+                                                                </div>
+                                                            </Link>
                                                         </TableCell>
                                                         <TableCell className="text-right font-medium">
                                                             {formatCurrency(stock.close_price, stock.currency)}
@@ -183,6 +190,6 @@ export default function Dashboard({ auth, watchlist }: DashboardProps) {
                     </Card>
                 </div>
             </div>
-        </AppLayout>
+        </>
     );
 }

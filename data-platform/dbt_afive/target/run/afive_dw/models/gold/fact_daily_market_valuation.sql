@@ -1,62 +1,16 @@
 
-  
+      
+        delete from "afive_dw"."gold"."fact_daily_market_valuation" as DBT_INTERNAL_DEST
+        where (ticker, trade_date) in (
+            select distinct ticker, trade_date
+            from "fact_daily_market_valuation__dbt_tmp103811659100" as DBT_INTERNAL_SOURCE
+        );
+
     
 
-  create  table "afive_dw"."gold"."fact_daily_market_valuation__dbt_tmp"
-  
-  
-    as
-  
-  (
-    with prices as (
-    select * from "afive_dw"."silver"."silver_market_prices"
-),
-
-financials as (
-    select * from "afive_dw"."gold"."fact_quarterly_financials"
-),
-
-joined as (
-    select
-        -- Daily Surrogate Key
-        md5(concat_ws('||', p.ticker, p.trade_date)) as valuation_sk,
-        md5(p.ticker) as company_sk,
-        p.ticker,
-        p.trade_date,
-        p.close_price,
-        p.adj_close,
-        p.volume,
-        p.dollar_volume,
-        p.daily_return,
-        p.sma_20,
-        p.sma_50,
-        p.dividend_amount,
-
-        -- Point-in-time Financials linkage
-        f.fiscal_year as latest_filed_year,
-        f.fiscal_period as latest_filed_period,
-        f.filing_date,
-        f.total_revenue,
-        f.net_income,
-        f.operating_cash_flow,
-        f.free_cash_flow,
-        f.net_margin,
-        f.return_on_equity,
-
-        -- Price-to-Performance indicators (Relative Yield)
-        round(p.dividend_amount / nullif(p.adj_close, 0), 6) as daily_dividend_yield,
-        current_timestamp as calculated_at
-    from prices p
-    left join lateral (
-        select *
-        from financials f
-        where f.ticker = p.ticker
-          and f.filing_date <= p.trade_date
-        order by f.filing_date desc, f.period_end_date desc
-        limit 1
-    ) f on true
-)
-
-select * from joined
-  );
+    insert into "afive_dw"."gold"."fact_daily_market_valuation" ("valuation_sk", "company_sk", "ticker", "trade_date", "close_price", "adj_close", "volume", "dollar_volume", "daily_return", "sma_20", "sma_50", "dividend_amount", "shares_outstanding", "market_cap", "latest_filed_year", "latest_filed_period", "filing_date", "total_revenue", "net_income", "operating_cash_flow", "free_cash_flow", "net_margin", "return_on_equity", "debt_to_equity", "cash_and_cash_equivalents", "total_liabilities", "total_debt", "cash_and_short_term_investments", "non_operating_investments", "revenue_yoy_growth", "ttm_revenue", "ttm_operating_income", "ttm_net_income", "ttm_normalized_net_income", "eps_diluted_ttm", "normalized_eps_ttm", "ttm_fcf", "ttm_true_owner_earnings", "ttm_cash_owner_earnings", "ttm_capital_expenditures", "ttm_maintenance_capex", "maintenance_capex_share", "ttm_greenwald_maintenance_capex", "greenwald_maintenance_capex_share", "enterprise_value", "pe_ratio", "normalized_pe_ratio", "p_fcf_ratio", "ev_sales_ratio", "ev_ebit_ratio", "p_owner_earnings_ratio", "dcf_growth_stage_1", "dcf_growth_stage_2", "dcf_terminal_growth", "dcf_discount_rate", "dcf_equity_value_per_share", "franchise_growth_stage_1", "franchise_growth_stage_2", "franchise_terminal_growth", "franchise_discount_rate", "franchise_equity_value_per_share", "daily_dividend_yield", "calculated_at", "fair_value_per_share", "margin_of_safety", "franchise_fair_value_per_share", "franchise_margin_of_safety")
+    (
+        select "valuation_sk", "company_sk", "ticker", "trade_date", "close_price", "adj_close", "volume", "dollar_volume", "daily_return", "sma_20", "sma_50", "dividend_amount", "shares_outstanding", "market_cap", "latest_filed_year", "latest_filed_period", "filing_date", "total_revenue", "net_income", "operating_cash_flow", "free_cash_flow", "net_margin", "return_on_equity", "debt_to_equity", "cash_and_cash_equivalents", "total_liabilities", "total_debt", "cash_and_short_term_investments", "non_operating_investments", "revenue_yoy_growth", "ttm_revenue", "ttm_operating_income", "ttm_net_income", "ttm_normalized_net_income", "eps_diluted_ttm", "normalized_eps_ttm", "ttm_fcf", "ttm_true_owner_earnings", "ttm_cash_owner_earnings", "ttm_capital_expenditures", "ttm_maintenance_capex", "maintenance_capex_share", "ttm_greenwald_maintenance_capex", "greenwald_maintenance_capex_share", "enterprise_value", "pe_ratio", "normalized_pe_ratio", "p_fcf_ratio", "ev_sales_ratio", "ev_ebit_ratio", "p_owner_earnings_ratio", "dcf_growth_stage_1", "dcf_growth_stage_2", "dcf_terminal_growth", "dcf_discount_rate", "dcf_equity_value_per_share", "franchise_growth_stage_1", "franchise_growth_stage_2", "franchise_terminal_growth", "franchise_discount_rate", "franchise_equity_value_per_share", "daily_dividend_yield", "calculated_at", "fair_value_per_share", "margin_of_safety", "franchise_fair_value_per_share", "franchise_margin_of_safety"
+        from "fact_daily_market_valuation__dbt_tmp103811659100"
+    )
   

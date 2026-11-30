@@ -17,6 +17,7 @@ ordered_facts as (
         ticker,
         cik,
         gaap_tag,
+        unit,
         form_type,
         fiscal_year,
         fiscal_period,
@@ -25,12 +26,14 @@ ordered_facts as (
         amount,
         accession_number,
         filed_date as valid_from,
+
         lead(filed_date) over (
-            partition by ticker, fiscal_year, fiscal_period, gaap_tag 
+            partition by ticker, gaap_tag, period_end_date, coalesce(period_start_date, '1900-01-01'::date)
             order by filed_date asc, accession_number asc
         ) as next_filed_date,
+
         row_number() over (
-            partition by ticker, fiscal_year, fiscal_period, gaap_tag 
+            partition by ticker, gaap_tag, period_end_date, coalesce(period_start_date, '1900-01-01'::date)
             order by filed_date desc, accession_number desc
         ) as recency_rank
     from staged_facts
@@ -39,10 +42,11 @@ ordered_facts as (
 scd2 as (
     select
         -- Surrogate Key
-        md5(concat_ws('||', ticker, fiscal_year, fiscal_period, gaap_tag, valid_from)) as statement_sk,
+        md5(concat_ws('||', ticker, gaap_tag, period_end_date, coalesce(period_start_date, '1900-01-01'::date), accession_number)) as statement_sk,
         ticker,
         cik,
         gaap_tag,
+        unit,
         form_type,
         fiscal_year,
         fiscal_period,

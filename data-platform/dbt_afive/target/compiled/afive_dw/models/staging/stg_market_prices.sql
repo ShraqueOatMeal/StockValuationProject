@@ -13,7 +13,8 @@ cleaned as (
         adj_close::numeric(14, 4) as adj_close,
         volume::bigint as volume,
         coalesce(dividend_amount::numeric(14, 4), 0.0) as dividend_amount,
-        coalesce(split_coefficient::numeric(10, 4), 1.0) as split_coefficient,
+        -- Rows ingested before the extractor fix carry Yahoo's 0.0 "no split" marker
+        coalesce(nullif(split_coefficient, 0)::numeric(10, 4), 1.0) as split_coefficient,
         ingested_at
     from raw_data
 )
